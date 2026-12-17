@@ -11,7 +11,7 @@ function App() {
   const [isLogin, setLogin] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const user = dashboardData.find((item) => item.name === "Netra");
+  const user = dashboardData.find((item) => item.name === "Harsh");
 
   const summaryData = [
     {
