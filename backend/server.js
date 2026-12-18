@@ -1,42 +1,24 @@
+// backend/server.js
 const express = require('express');
 const cors = require('cors');
 
+const authRoutes = require('./routes/authRoutes');
+const financeRoutes = require('./routes/financeRoutes');
+
 const app = express();
 
-// Middleware: Lets your server read JSON data sent from the frontend
+// Middleware
 app.use(express.json());
 app.use(cors());
 
-// Dummy user data (Later, you will replace this with MongoDB!)
-const dummyUser = {
-  email: 'madhura@example.com',
-  password: 'password123'
-};
-app.get('/',(req, res) => {
+// Health check route
+app.get('/', (req, res) => {
   res.send('Backend server is running properly!');
 });
 
-
-// LOGIN API ROUTE (POST request)
-app.post('/api/login', (req, res) => {
-  // 1. Get email and password from the request body
-  const { email, password } = req.body;
-
-  // 2. Check if both fields were sent
-  if (!email || !password) {
-    return res.status(400).json({ message: 'Please enter both email and password' });
-  }
-
-  // 3. Check if email and password match
-  if (email === dummyUser.email && password === dummyUser.password) {
-    return res.status(200).json({ 
-      message: 'Login successful!',
-      user: { email: dummyUser.email }
-    });
-  } else {
-    return res.status(401).json({ message: 'Invalid email or password' });
-  }
-});
+// Connect Routes
+app.use('/api/auth', authRoutes);       // Login & Users APIs
+app.use('/api/finance', financeRoutes); // Income, Expense & Saving APIs
 
 // Start the server
 const PORT = 5000;
