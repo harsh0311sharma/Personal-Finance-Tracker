@@ -3,6 +3,8 @@ import Sidebar from "./components/Sidebar.jsx";
 import SummaryCard from "./components/SummaryCard";
 import Navbar from "./components/Navbar.jsx";
 import Login from "./components/Login.jsx";
+import Transaction from "./pages/Transaction.jsx";
+
 import "./App.css";
 import { useState, useEffect } from "react";
 
@@ -13,7 +15,8 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Fetch the logged-in user's financial data
+  const [currentPage, setCurrentPage] = useState("dashboard");
+
   useEffect(() => {
     if (!loggedInUser) return;
 
@@ -46,17 +49,9 @@ function App() {
     return <Login onLogin={(user) => setLoggedInUser(user)} />;
   }
 
-  if (loading) {
-    return <h2>Loading your dashboard...</h2>;
-  }
-
-  if (error) {
-    return <h2>{error}</h2>;
-  }
-
-  if (!financeData) {
-    return <h2>No financial data available.</h2>;
-  }
+  if (loading) return <h2>Loading your dashboard...</h2>;
+  if (error) return <h2>{error}</h2>;
+  if (!financeData) return <h2>No financial data available.</h2>;
 
   const summaryData = [
     {
@@ -90,6 +85,8 @@ function App() {
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        onNavigate={setCurrentPage}
+        currentPage={currentPage}
       />
 
       {sidebarOpen && (
@@ -105,18 +102,24 @@ function App() {
           userName={loggedInUser.name}
         />
 
-        <div className="dashboard">
-          <div className="summary-grid">
-            {summaryData.map((item) => (
-              <SummaryCard
-                key={item.id}
-                title={item.title}
-                amount={`₹${item.amount.toLocaleString("en-IN")}`}
-                type={item.type}
-              />
-            ))}
+        {currentPage === "dashboard" && (
+          <div className="dashboard">
+            <div className="summary-grid">
+              {summaryData.map((item) => (
+                <SummaryCard
+                  key={item.id}
+                  title={item.title}
+                  amount={`₹${item.amount.toLocaleString("en-IN")}`}
+                  type={item.type}
+                />
+              ))}
+            </div>
           </div>
-        </div>
+        )}
+
+        {currentPage === "transactions" && (
+          <Transaction />
+        )}
       </main>
     </div>
   );
