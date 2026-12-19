@@ -1,0 +1,43 @@
+
+.summary-card {
+  background: var(--card);
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--glacier-blue);
+  box-shadow: 0 5px 20px rgba(12, 27, 75, 0.06);
+}
+
+.summary-card h2 {
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.summary-card h1 {
+  font-size: 27px;
+  color: var(--text);
+}
+
+/* Income */
+.summary-card.income {
+  border-top-color: var(--income);
+}
+
+.summary-card.income h1 {
+  color: var(--income);
+}
+
+/* Expenses */
+.summary-card.expense {
+  border-top-color: var(--expense);
+}
+
+.summary-card.expense h1 {
+  color: var(--expense);
+}
+
+/* Balance */
+.summary-card.balance {
+  border-top-color: var(--lemon);
+}

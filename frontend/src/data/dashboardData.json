@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "name": "Harsh",
+    "total_income": 25000,
+    "total_expense": 10000,
+    "total_savings": 5000
+  },
+  {
+    "id": 2,
+    "name": "Netra",
+    "total_income": 30000,
+    "total_expense": 12000,
+    "total_savings": 8000
+  }
+]
