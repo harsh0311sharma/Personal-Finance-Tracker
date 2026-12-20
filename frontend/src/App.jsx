@@ -4,49 +4,89 @@ import SummaryCard from "./components/SummaryCard";
 import Navbar from "./components/Navbar.jsx";
 import Login from "./components/Login.jsx";
 import "./App.css";
-import { useState } from "react";
-import dashboardData from "./data/dashboardData.json";
+import { useState, useEffect } from "react";
 
 function App() {
-  const [isLogin, setLogin] = useState(false);
+  const [loggedInUser, setLoggedInUser] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [financeData, setFinanceData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const user = dashboardData.find((item) => item.name === "Harsh");
+  // Fetch the logged-in user's financial data
+  useEffect(() => {
+    if (!loggedInUser) return;
+
+    const fetchFinanceData = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(
+          `http://localhost:5000/api/finance/${loggedInUser.id}`
+        );
+
+        if (!response.ok) {
+          throw new Error("Unable to fetch financial data");
+        }
+
+        const data = await response.json();
+        setFinanceData(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFinanceData();
+  }, [loggedInUser]);
+
+  if (!loggedInUser) {
+    return <Login onLogin={(user) => setLoggedInUser(user)} />;
+  }
+
+  if (loading) {
+    return <h2>Loading your dashboard...</h2>;
+  }
+
+  if (error) {
+    return <h2>{error}</h2>;
+  }
+
+  if (!financeData) {
+    return <h2>No financial data available.</h2>;
+  }
 
   const summaryData = [
     {
       id: 1,
       title: "Total Income",
-      amount: user.total_income,
+      amount: financeData.summary.totalIncome,
       type: "income",
     },
     {
       id: 2,
       title: "Total Expenses",
-      amount: user.total_expense,
+      amount: financeData.summary.totalExpense,
       type: "expense",
     },
     {
       id: 3,
       title: "Net Balance",
-      amount: user.total_income - user.total_expense,
+      amount: financeData.summary.remainingBalance,
       type: "balance",
     },
     {
       id: 4,
       title: "Savings",
-      amount: user.total_savings,
+      amount: financeData.summary.totalSaving,
       type: "balance",
     },
   ];
 
-  if (!isLogin) {
-    return <Login onLogin={() => setLogin(true)} />;
-  }
-
   return (
     <div className="app-layout">
-
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -60,7 +100,10 @@ function App() {
       )}
 
       <main className="main-content">
-        <Navbar onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
+        <Navbar
+          onMenuClick={() => setSidebarOpen(!sidebarOpen)}
+          userName={loggedInUser.name}
+        />
 
         <div className="dashboard">
           <div className="summary-grid">
@@ -75,7 +118,6 @@ function App() {
           </div>
         </div>
       </main>
-
     </div>
   );
 }

@@ -2,10 +2,9 @@
 import "./Navbar.css";
 import bell from "../assets/bell.svg";
 
-const Navbar = ({ onMenuClick }) => {
+const Navbar = ({ onMenuClick, userName }) => {
   return (
     <header className="navbar">
-
       <div className="navbar-left">
         <button
           className="menu-toggle"
@@ -16,7 +15,7 @@ const Navbar = ({ onMenuClick }) => {
         </button>
 
         <div className="welcome">
-          <h2>Welcome back, Harsh!</h2>
+          <h2>Welcome back, {userName}!</h2>
           <p>Here's your financial overview for today.</p>
         </div>
       </div>
@@ -25,10 +24,9 @@ const Navbar = ({ onMenuClick }) => {
         <img src={bell} alt="Notifications" />
 
         <div className="profile">
-          H
+          {userName?.charAt(0).toUpperCase()}
         </div>
       </div>
-
     </header>
   );
 };

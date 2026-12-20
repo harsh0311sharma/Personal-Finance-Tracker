@@ -1,25 +1,55 @@
+
 // backend/routes/financeRoutes.js
+
 const express = require('express');
 const router = express.Router();
-const { transactions } = require('../data/dummyData');
 
-// 1. Kisi ek user ke saare Income, Expenses, Savings dekhein (GET /api/finance/:userId)
+const fs = require('fs');
+const path = require('path');
+
+// JSON file location
+const dataPath = path.join(__dirname, '../data/dummyData.json');
+
+// Function to read JSON data
+const getData = () => {
+  return JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+};
+
+// Function to save JSON data
+const saveData = (data) => {
+  fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
+};
+
+
+// 1. GET Finance Summary for a particular user
+// GET /api/finance/:userId
+
 router.get('/:userId', (req, res) => {
-  const userId = parseInt(req.params.userId);
-  const userTransactions = transactions.filter(t => t.userId === userId);
 
-  // Total calculate karna
+  const userId = Number(req.params.userId);
+  const data = getData();
+
+  const user = data.users.find(u => u.id === userId);
+
+  if (!user) {
+    return res.status(404).json({
+      message: 'User not found'
+    });
+  }
+
+  const userTransactions = user.transactions || [];
+
   const totalIncome = userTransactions
     .filter(t => t.type === 'income')
-    .reduce((sum, t) => sum + t.amount, 0);
+    .reduce((sum, t) => sum + Number(t.amount), 0);
 
   const totalExpense = userTransactions
     .filter(t => t.type === 'expense')
-    .reduce((sum, t) => sum + t.amount, 0);
+    .reduce((sum, t) => sum + Number(t.amount), 0);
 
   const totalSaving = userTransactions
     .filter(t => t.type === 'saving')
-    .reduce((sum, t) => sum + t.amount, 0);
+    .reduce((sum, t) => sum + Number(t.amount), 0);
 
   res.status(200).json({
     summary: {
@@ -30,37 +60,162 @@ router.get('/:userId', (req, res) => {
     },
     transactions: userTransactions
   });
+
 });
 
-// 2. Naya Income, Expense, ya Saving add karein (POST /api/finance/add)
-router.post('/add', (req, res) => {
-  const { userId, type, title, amount, date } = req.body;
 
-  // Validation
-  if (!userId || !type || !title || !amount) {
-    return res.status(400).json({ message: 'userId, type, title, aur amount zaroori hain' });
+// 2. POST Add Transaction for a particular user
+// POST /api/finance/:userId/transactions
+
+router.post('/:userId/transactions', (req, res) => {
+
+  const userId = Number(req.params.userId);
+
+  const { title, amount, type, category, date } = req.body;
+
+  const data = getData();
+
+  const user = data.users.find(u => u.id === userId);
+
+  if (!user) {
+    return res.status(404).json({
+      message: 'User not found'
+    });
   }
 
-  // Check karein ki type sirf income, expense, ya saving ho
-  if (!['income', 'expense', 'saving'].includes(type)) {
-    return res.status(400).json({ message: "Type sirf 'income', 'expense', ya 'saving' hona chahiye" });
+  // Validate required fields
+  if (
+    !title ||
+    amount === undefined ||
+    amount === null ||
+    !type ||
+    !category ||
+    !date
+  ) {
+    return res.status(400).json({
+      message: 'Title, amount, type, category and date are required'
+    });
   }
 
-  const newEntry = {
-    id: transactions.length + 1,
-    userId: parseInt(userId),
-    type,
+  // Validate transaction type
+  if (!['income', 'expense'].includes(type)) {
+    return res.status(400).json({
+      message: "Type must be 'income' or 'expense'"
+    });
+  }
+
+  // Validate amount
+  if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+    return res.status(400).json({
+      message: 'Amount must be a valid positive number'
+    });
+  }
+
+  // Generate unique transaction ID
+  const allTransactions = data.users.flatMap(
+    u => u.transactions || []
+  );
+
+  const newId = allTransactions.reduce(
+    (max, t) => Math.max(max, Number(t.id) || 0), 0
+  ) + 1;
+
+  // Create new transaction
+  const newTransaction = {
+    id: newId,
     title,
     amount: Number(amount),
-    date: date || new Date().toISOString().split('T')[0]
+    type,
+    category,
+    date
   };
 
-  transactions.push(newEntry);
+  // Initialize transactions array if required
+  if (!Array.isArray(user.transactions)) {
+    user.transactions = [];
+  }
+
+  // Add transaction to user's array
+  user.transactions.push(newTransaction);
+
+  // Save updated JSON file
+  saveData(data);
 
   res.status(201).json({
-    message: `${type} successfully added!`,
-    data: newEntry
+    message: 'Transaction added successfully!',
+    data: newTransaction
   });
+
 });
+
+
+// 3. GET All Transactions for a particular user
+// GET /api/finance/:userId/transactions
+
+router.get('/:userId/transactions', (req, res) => {
+
+  const userId = Number(req.params.userId);
+  const data = getData();
+
+  const user = data.users.find(u => u.id === userId);
+
+  if (!user) {
+    return res.status(404).json({
+      message: 'User not found'
+    });
+  }
+
+  res.status(200).json({
+    message: 'Transactions fetched successfully!',
+    transactions: user.transactions || []
+  });
+
+});
+
+
+// 4. DELETE a particular transaction
+// DELETE /api/finance/:userId/transactions/:transactionId
+
+router.delete('/:userId/transactions/:transactionId', (req, res) => {
+
+  const userId = Number(req.params.userId);
+  const transactionId = Number(req.params.transactionId);
+
+  const data = getData();
+
+  const user = data.users.find(u => u.id === userId);
+
+  if (!user) {
+    return res.status(404).json({
+      message: 'User not found'
+    });
+  }
+
+  const userTransactions = user.transactions || [];
+
+  const transactionExists = userTransactions.some(
+    t => Number(t.id) === transactionId
+  );
+
+  if (!transactionExists) {
+    return res.status(404).json({
+      message: 'Transaction not found'
+    });
+  }
+
+  // Remove the selected transaction
+  user.transactions = userTransactions.filter(
+    t => Number(t.id) !== transactionId
+  );
+
+  // Save updated JSON file
+  saveData(data);
+
+  res.status(200).json({
+    message: 'Transaction deleted successfully!'
+  });
+
+});
+
 
 module.exports = router;
