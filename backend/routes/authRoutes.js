@@ -1,7 +1,8 @@
 // backend/routes/authRoutes.js
 const express = require('express');
 const router = express.Router();
-const { users } = require('../data/dummyData');
+const { users, transactions } = require('../data/dummyData.json');
+
 
 // 1. LOGIN API (POST /api/auth/login) - 10 users mein se check karega
 router.post('/login', (req, res) => {

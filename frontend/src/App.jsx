@@ -1,4 +1,3 @@
-
 import Sidebar from "./components/Sidebar.jsx";
 import SummaryCard from "./components/SummaryCard";
 import Navbar from "./components/Navbar.jsx";
@@ -26,7 +25,7 @@ function App() {
         setError("");
 
         const response = await fetch(
-          `http://localhost:5000/api/finance/${loggedInUser.id}`
+          `http://localhost:5000/api/finance/${loggedInUser.id}`,
         );
 
         if (!response.ok) {
@@ -118,7 +117,7 @@ function App() {
         )}
 
         {currentPage === "transactions" && (
-          <Transaction />
+          <Transaction userId={loggedInUser.id} />
         )}
       </main>
     </div>

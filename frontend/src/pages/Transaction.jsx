@@ -1,22 +1,54 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./Transaction.css";
 
-function Transaction() {
+function Transaction({ userId }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [transactions, setTransactions] = useState([]);
   const [editingId, setEditingId] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const initialFormData = {
     title: "",
     amount: "",
-    type: "Expense",
+    type: "expense",
     category: "Food",
     date: "",
     description: "",
   };
 
   const [formData, setFormData] = useState(initialFormData);
+
+  // Fetch transactions from backend
+  const fetchTransactions = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(
+        `http://localhost:5000/api/finance/${userId}/transactions`
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to fetch transactions");
+      }
+
+      const data = await response.json();
+      setTransactions(data.transactions || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch transactions when component loads
+  useEffect(() => {
+    if (userId) {
+      fetchTransactions();
+    }
+  }, [userId]);
 
   // Handle input changes
   const handleChange = (e) => {
@@ -28,14 +60,14 @@ function Transaction() {
     }));
   };
 
-  // Open modal for adding a transaction
+  // Open add modal
   const handleAdd = () => {
     setEditingId(null);
     setFormData(initialFormData);
     setIsModalOpen(true);
   };
 
-  // Open modal with existing transaction details
+  // Open edit modal
   const handleEdit = (transaction) => {
     setEditingId(transaction.id);
 
@@ -45,76 +77,85 @@ function Transaction() {
       type: transaction.type,
       category: transaction.category,
       date: transaction.date,
-      description: transaction.description,
+      description: transaction.description || "",
     });
 
     setIsModalOpen(true);
   };
 
   // Delete transaction
-  const handleDelete = (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this transaction?"
+  const handleDelete = async (id) => {
+  try {
+    const response = await fetch(
+      `http://localhost:5000/api/finance/${userId}/transactions/${id}`,
+      {
+        method: "DELETE",
+      }
     );
 
-    if (confirmDelete) {
-      setTransactions((prevTransactions) =>
-        prevTransactions.filter((item) => item.id !== id)
-      );
+    if (!response.ok) {
+      throw new Error("Failed to delete transaction");
     }
-  };
+
+    await fetchTransactions();
+  } catch (err) {
+    setError(err.message);
+  }
+};
 
   // Add or update transaction
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const transactionData = {
-      ...formData,
-      amount: Number(formData.amount),
-    };
-
-    if (editingId !== null) {
-      // Update existing transaction
-      setTransactions((prevTransactions) =>
-        prevTransactions.map((item) =>
-          item.id === editingId
-            ? { ...item, ...transactionData }
-            : item
-        )
-      );
-    } else {
-      // Add new transaction
-      const newTransaction = {
-        id: Date.now(),
-        ...transactionData,
+    try {
+      const transactionData = {
+        ...formData,
+        amount: Number(formData.amount),
       };
 
-      setTransactions((prevTransactions) => [
-        ...prevTransactions,
-        newTransaction,
-      ]);
-    }
+      const url = editingId !== null
+        ? `http://localhost:5000/api/finance/${userId}/transactions/${editingId}`
+        : `http://localhost:5000/api/finance/${userId}/transactions`;
 
-    // Reset form and close modal
-    setFormData(initialFormData);
-    setEditingId(null);
-    setIsModalOpen(false);
+      const response = await fetch(url, {
+        method: editingId !== null ? "PUT" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(transactionData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to save transaction");
+      }
+
+      setFormData(initialFormData);
+      setEditingId(null);
+      setIsModalOpen(false);
+
+      await fetchTransactions();
+
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   // Calculate totals
   const totalIncome = transactions
-    .filter((item) => item.type === "Income")
-    .reduce((total, item) => total + item.amount, 0);
+    .filter((item) => item.type === "income")
+    .reduce((total, item) => total + Number(item.amount), 0);
 
   const totalExpense = transactions
-    .filter((item) => item.type === "Expense")
-    .reduce((total, item) => total + item.amount, 0);
+    .filter((item) => item.type === "expense")
+    .reduce((total, item) => total + Number(item.amount), 0);
 
   const netBalance = totalIncome - totalExpense;
 
   // Format currency
   const formatAmount = (amount) =>
-    amount.toLocaleString("en-IN", {
+    Number(amount).toLocaleString("en-IN", {
       style: "currency",
       currency: "INR",
       maximumFractionDigits: 2,
@@ -123,7 +164,6 @@ function Transaction() {
   return (
     <div className="transaction-page">
 
-      {/* Header */}
       <div className="transaction-header">
         <div>
           <h1>Transactions</h1>
@@ -138,7 +178,8 @@ function Transaction() {
         </button>
       </div>
 
-      {/* Summary Cards */}
+      {error && <p className="error-message">{error}</p>}
+
       <div className="transaction-summary">
 
         <div className="transaction-summary-card">
@@ -162,11 +203,12 @@ function Transaction() {
 
       </div>
 
-      {/* Transaction History */}
       <div className="transaction-history">
         <h2>Transaction History</h2>
 
-        {transactions.length === 0 ? (
+        {loading ? (
+          <p>Loading transactions...</p>
+        ) : transactions.length === 0 ? (
           <p className="empty-message">
             No transactions yet. Click Add Transaction to get started.
           </p>
@@ -195,7 +237,7 @@ function Transaction() {
                     <td>
                       <span
                         className={
-                          item.type === "Income"
+                          item.type === "income"
                             ? "income-badge"
                             : "expense-badge"
                         }
@@ -232,7 +274,6 @@ function Transaction() {
         )}
       </div>
 
-      {/* Add / Edit Modal */}
       {isModalOpen && (
         <div className="modal-overlay">
           <div className="transaction-modal">
@@ -296,8 +337,8 @@ function Transaction() {
                   value={formData.type}
                   onChange={handleChange}
                 >
-                  <option value="Income">Income</option>
-                  <option value="Expense">Expense</option>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
                 </select>
               </div>
 

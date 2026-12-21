@@ -1,0 +1,92 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Madhura",
+      "email": "madhura@gmail.com",
+      "password": "password123",
+      "transactions": [
+        {
+          "id": 1,
+          "title": "Updated Salary",
+          "amount": 35000,
+          "type": "income",
+          "category": "Salary",
+          "date": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Harsh",
+      "email": "harsh@gmail.com",
+      "password": "password123",
+      "transactions": [
+        {
+          "id": 2,
+          "title": "scholarship",
+          "amount": 600,
+          "type": "income",
+          "category": "Entertainment",
+          "date": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Aarav",
+      "email": "aarav@gmail.com",
+      "password": "password123",
+      "transactions": []
+    },
+    {
+      "id": 4,
+      "name": "Priya",
+      "email": "priya@gmail.com",
+      "password": "password123",
+      "transactions": []
+    },
+    {
+      "id": 5,
+      "name": "Rohan",
+      "email": "rohan@gmail.com",
+      "password": "password123",
+      "transactions": []
+    },
+    {
+      "id": 6,
+      "name": "Sneha",
+      "email": "sneha@gmail.com",
+      "password": "password123",
+      "transactions": []
+    },
+    {
+      "id": 7,
+      "name": "Vikram",
+      "email": "vikram@gmail.com",
+      "password": "password123",
+      "transactions": []
+    },
+    {
+      "id": 8,
+      "name": "Ananya",
+      "email": "ananya@gmail.com",
+      "password": "password123",
+      "transactions": []
+    },
+    {
+      "id": 9,
+      "name": "Karan",
+      "email": "karan@gmail.com",
+      "password": "password123",
+      "transactions": []
+    },
+    {
+      "id": 10,
+      "name": "Neha",
+      "email": "neha@gmail.com",
+      "password": "password123",
+      "transactions": []
+    }
+  ]
+}
