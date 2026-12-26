@@ -217,5 +217,80 @@ router.delete('/:userId/transactions/:transactionId', (req, res) => {
 
 });
 
+// 5. PUT Update a particular transaction
+// PUT /api/finance/:userId/transactions/:transactionId
 
+router.put('/:userId/transactions/:transactionId', (req, res) => {
+
+  const userId = Number(req.params.userId);
+  const transactionId = Number(req.params.transactionId);
+
+  const { title, amount, type, category, date } = req.body;
+
+  const data = getData();
+
+  const user = data.users.find(u => u.id === userId);
+
+  if (!user) {
+    return res.status(404).json({
+      message: 'User not found'
+    });
+  }
+
+  const userTransactions = user.transactions || [];
+
+  const transaction = userTransactions.find(
+    t => Number(t.id) === transactionId
+  );
+
+  if (!transaction) {
+    return res.status(404).json({
+      message: 'Transaction not found'
+    });
+  }
+
+  // Validate required fields
+  if (
+    !title ||
+    amount === undefined ||
+    amount === null ||
+    !type ||
+    !category ||
+    !date
+  ) {
+    return res.status(400).json({
+      message: 'Title, amount, type, category and date are required'
+    });
+  }
+
+  // Validate transaction type
+  if (!['income', 'expense'].includes(type)) {
+    return res.status(400).json({
+      message: "Type must be 'income' or 'expense'"
+    });
+  }
+
+  // Validate amount
+  if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+    return res.status(400).json({
+      message: 'Amount must be a valid positive number'
+    });
+  }
+
+  // Update transaction details
+  transaction.title = title;
+  transaction.amount = Number(amount);
+  transaction.type = type;
+  transaction.category = category;
+  transaction.date = date;
+
+  // Save updated JSON data
+  saveData(data);
+
+  res.status(200).json({
+    message: 'Transaction updated successfully!',
+    data: transaction
+  });
+
+});
 module.exports = router;
