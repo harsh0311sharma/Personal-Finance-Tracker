@@ -2,20 +2,28 @@
 import "./Sidebar.css";
 import piggy from "../assets/piggy.svg";
 
+import dashboard from "../assets/dashboard.svg";
+import transactions from "../assets/transactions.svg";
+import budgets from "../assets/budgets.svg";
+import analytics from "../assets/analytics.svg";
+import settings from "../assets/settings.svg";
+
 const Sidebar = ({ isOpen, onClose, onNavigate, currentPage }) => {
   const navItems = [
-    { label: "Dashboard", page: "dashboard" },
-    { label: "Transactions", page: "transactions" },
-    { label: "Budgets", page: "budgets" },
-    { label: "Analytics", page: "analytics" },
-    { label: "Settings", page: "settings" },
+    { label: "Dashboard", page: "dashboard", icon: dashboard },
+    { label: "Transactions", page: "transactions", icon: transactions },
+    { label: "Budgets", page: "budgets", icon: budgets },
+    { label: "Analytics", page: "analytics", icon: analytics },
+    { label: "Settings", page: "settings", icon: settings },
   ];
 
   return (
     <aside className={`sidebar ${isOpen ? "sidebar-open" : ""}`}>
       <div className="sidebar-brand">
         <img src={piggy} alt="FinanceTrack logo" />
-        <h2>Finance<span>Tracker</span></h2>
+        <h2>
+          Finance<span>Tracker</span>
+        </h2>
       </div>
 
       <nav className="sidebar-nav">
@@ -30,7 +38,8 @@ const Sidebar = ({ isOpen, onClose, onNavigate, currentPage }) => {
               onClose();
             }}
           >
-            {item.label}
+            <img src={item.icon} alt="" className="nav-icon" />
+            <span>{item.label}</span>
           </button>
         ))}
       </nav>

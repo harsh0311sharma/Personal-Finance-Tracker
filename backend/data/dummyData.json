@@ -27,8 +27,16 @@
           "title": "scholarship",
           "amount": 600,
           "type": "income",
-          "category": "Entertainment",
+          "category": "Other",
           "date": "2026-12-22"
+        },
+        {
+          "id": 3,
+          "title": "salary",
+          "amount": 500,
+          "type": "income",
+          "category": "Salary",
+          "date": "2026-12-26"
         }
       ]
     },
