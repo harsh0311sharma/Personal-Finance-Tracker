@@ -369,3 +369,26 @@
   height: auto;
   object-fit: contain;
 }
+
+/* Authentication page navigation */
+
+.auth-switch {
+  text-align: center;
+  font-size: 14px;
+  color: #536987;
+  margin: 22px 0 0;
+}
+
+.auth-switch button {
+  background: none;
+  border: none;
+  color: #2468bb;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 5px;
+}
+
+.auth-switch button:hover {
+  text-decoration: underline;
+}

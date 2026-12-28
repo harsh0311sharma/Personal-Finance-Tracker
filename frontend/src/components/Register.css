@@ -1,0 +1,97 @@
+
+@import "./Login.css";
+
+/* Registration card */
+.register-card {
+  min-height: 720px;
+}
+
+/* Registration form spacing */
+.register-form-section {
+  padding-top: 30px;
+  padding-bottom: 30px;
+}
+
+.register-form-section .brand {
+  padding-bottom: 15px;
+}
+
+.register-form-section .form-heading {
+  margin: 20px 0;
+}
+
+.register-form-section .form-heading h2 {
+  font-size: 30px;
+}
+
+.register-form-section form {
+  gap: 13px;
+}
+
+.register-form-section .input-group {
+  height: 54px;
+}
+
+/* Password instructions */
+.password-hint {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #71839e;
+  margin: -4px 0 0;
+}
+
+/* Login and registration navigation */
+.auth-switch {
+  text-align: center;
+  font-size: 14px;
+  color: #536987;
+  margin: 22px 0 0;
+}
+
+.auth-switch button {
+  background: none;
+  border: none;
+  color: #2468bb;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 5px;
+}
+
+.auth-switch button:hover {
+  text-decoration: underline;
+}
+
+/* Success message */
+.success-message {
+  color: #198754;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Disabled button */
+.login-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 850px) {
+  .register-card {
+    min-height: auto;
+  }
+
+  .register-form-section {
+    padding: 35px;
+  }
+}
+
+@media (max-width: 480px) {
+  .register-form-section {
+    padding: 30px 22px;
+  }
+
+  .register-form-section .form-heading h2 {
+    font-size: 26px;
+  }
+}

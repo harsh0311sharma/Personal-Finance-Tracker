@@ -1,7 +1,9 @@
+
 import Sidebar from "./components/Sidebar.jsx";
 import SummaryCard from "./components/SummaryCard";
 import Navbar from "./components/Navbar.jsx";
 import Login from "./components/Login.jsx";
+import Register from "./components/Register.jsx";
 import Transaction from "./pages/Transaction.jsx";
 
 import "./App.css";
@@ -9,6 +11,9 @@ import { useState, useEffect } from "react";
 
 function App() {
   const [loggedInUser, setLoggedInUser] = useState(null);
+  const [showRegister, setShowRegister] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState("");
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [financeData, setFinanceData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -16,6 +21,7 @@ function App() {
 
   const [currentPage, setCurrentPage] = useState("dashboard");
 
+  // Fetch financial data after successful login
   useEffect(() => {
     if (!loggedInUser) return;
 
@@ -25,7 +31,7 @@ function App() {
         setError("");
 
         const response = await fetch(
-          `http://localhost:5000/api/finance/${loggedInUser.id}`,
+          `http://localhost:5000/api/finance/${loggedInUser.id}`
         );
 
         if (!response.ok) {
@@ -34,6 +40,7 @@ function App() {
 
         const data = await response.json();
         setFinanceData(data);
+
       } catch (err) {
         setError(err.message);
       } finally {
@@ -44,8 +51,31 @@ function App() {
     fetchFinanceData();
   }, [loggedInUser]);
 
+  // Show registration page
+  if (!loggedInUser && showRegister) {
+    return (
+      <Register
+        onShowLogin={() => setShowRegister(false)}
+        onRegistered={(email) => {
+          setRegisteredEmail(email);
+          setShowRegister(false);
+        }}
+      />
+    );
+  }
+
+  // Show login page
   if (!loggedInUser) {
-    return <Login onLogin={(user) => setLoggedInUser(user)} />;
+    return (
+      <Login
+        onLogin={(user) => {
+          setLoggedInUser(user);
+          setCurrentPage("dashboard");
+        }}
+        onShowRegister={() => setShowRegister(true)}
+        initialEmail={registeredEmail}
+      />
+    );
   }
 
   if (loading) return <h2>Loading your dashboard...</h2>;
@@ -81,6 +111,7 @@ function App() {
 
   return (
     <div className="app-layout">
+
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -96,6 +127,7 @@ function App() {
       )}
 
       <main className="main-content">
+
         <Navbar
           onMenuClick={() => setSidebarOpen(!sidebarOpen)}
           userName={loggedInUser.name}
@@ -104,14 +136,16 @@ function App() {
         {currentPage === "dashboard" && (
           <div className="dashboard">
             <div className="summary-grid">
+
               {summaryData.map((item) => (
                 <SummaryCard
                   key={item.id}
                   title={item.title}
-                  amount={`₹${item.amount.toLocaleString("en-IN")}`}
+                  amount={`₹${Number(item.amount).toLocaleString("en-IN")}`}
                   type={item.type}
                 />
               ))}
+
             </div>
           </div>
         )}
@@ -119,6 +153,7 @@ function App() {
         {currentPage === "transactions" && (
           <Transaction userId={loggedInUser.id} />
         )}
+
       </main>
     </div>
   );

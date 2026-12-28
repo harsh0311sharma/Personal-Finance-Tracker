@@ -8,11 +8,11 @@
       "transactions": [
         {
           "id": 1,
-          "title": "Updated Salary",
-          "amount": 35000,
-          "type": "income",
-          "category": "Salary",
-          "date": "2026-12-22"
+          "title": "Shopping",
+          "amount": 700,
+          "type": "expense",
+          "category": "Personal",
+          "date": "2026-12-26"
         }
       ]
     },
@@ -21,24 +21,7 @@
       "name": "Harsh",
       "email": "harsh@gmail.com",
       "password": "password123",
-      "transactions": [
-        {
-          "id": 2,
-          "title": "scholarship",
-          "amount": 600,
-          "type": "income",
-          "category": "Other",
-          "date": "2026-12-22"
-        },
-        {
-          "id": 3,
-          "title": "salary",
-          "amount": 500,
-          "type": "income",
-          "category": "Salary",
-          "date": "2026-12-26"
-        }
-      ]
+      "transactions": []
     },
     {
       "id": 3,
@@ -94,6 +77,22 @@
       "name": "Neha",
       "email": "neha@gmail.com",
       "password": "password123",
+      "transactions": []
+    },
+    {
+      "id": 11,
+      "name": "Test User",
+      "email": "testuser@example.com",
+      "password": "$2b$10$JdtUBKj3beXqgSl4o3Ksm.8F3FHmr7Ac21g62Y3Zg8JgtICmQW7.m",
+      "isVerified": false,
+      "transactions": []
+    },
+    {
+      "id": 12,
+      "name": "Harsh Sharma",
+      "email": "harsh1@gmail.com",
+      "password": "$2a$10$fK3uQ2r/Gq1pBK444DtDpuV6g5oY3vH1xqgf6VBar6nSimJjg50bS",
+      "isVerified": true,
       "transactions": []
     }
   ]

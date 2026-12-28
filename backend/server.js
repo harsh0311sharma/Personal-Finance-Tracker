@@ -1,27 +1,30 @@
-// backend/server.js
-const express = require('express');
-const cors = require('cors');
 
-const authRoutes = require('./routes/authRoutes');
-const financeRoutes = require('./routes/financeRoutes');
+const express = require("express");
+const cors = require("cors");
+
+const authRoutes = require("./routes/authRoutes");
+const financeRoutes = require("./routes/financeRoutes");
 
 const app = express();
 
-// Middleware
-app.use(express.json());
-app.use(cors());
+const PORT = process.env.PORT || 5000;
 
-// Health check route
-app.get('/', (req, res) => {
-  res.send('Backend server is running properly!');
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// API routes
+app.use("/api/auth", authRoutes);
+app.use("/api/finance", financeRoutes);
+
+// Health check
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "Personal Finance Tracker API is running!"
+  });
 });
 
-// Connect Routes
-app.use('/api/auth', authRoutes);       // Login & Users APIs
-app.use('/api/finance', financeRoutes); // Income, Expense & Saving APIs
-
-// Start the server
-const PORT = 5000;
+// Start server
 app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
+  console.log(`Server running on http://localhost:${PORT}`);
 });
