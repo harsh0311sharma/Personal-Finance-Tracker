@@ -8,11 +8,11 @@
       "transactions": [
         {
           "id": 1,
-          "title": "Persistence Test",
-          "amount": 5000,
-          "type": "income",
-          "category": "Testing",
-          "date": "2026-12-19"
+          "title": "Shopping",
+          "amount": 700,
+          "type": "expense",
+          "category": "Personal",
+          "date": "2026-12-26"
         }
       ]
     },
@@ -77,6 +77,14 @@
       "name": "Neha",
       "email": "neha@gmail.com",
       "password": "password123",
+      "transactions": []
+    },
+    {
+      "id": 11,
+      "name": "Test User",
+      "email": "testuser@example.com",
+      "password": "$2b$10$JdtUBKj3beXqgSl4o3Ksm.8F3FHmr7Ac21g62Y3Zg8JgtICmQW7.m",
+      "isVerified": false,
       "transactions": []
     }
   ]
