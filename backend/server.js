@@ -1,10 +1,9 @@
 // backend/server.js
 const express = require('express');
 const cors = require('cors');
-
 const authRoutes = require('./routes/authRoutes');
 const financeRoutes = require('./routes/financeRoutes');
-
+const budgetRoutes = require('./routes/budgetRoutes');
 const app = express();
 
 // Middleware
@@ -19,6 +18,7 @@ app.get('/', (req, res) => {
 // Connect Routes
 app.use('/api/auth', authRoutes);       // Login & Users APIs
 app.use('/api/finance', financeRoutes); // Income, Expense & Saving APIs
+app.use('/api/budgets', budgetRoutes);
 
 // Start the server
 const PORT = 5000;

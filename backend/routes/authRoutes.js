@@ -1,10 +1,12 @@
-
 const express = require('express');
 const router = express.Router();
-
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
+
+// Temporary OTP storage for local development
+const otpStore = new Map();
 
 // JSON file location
 const dataPath = path.join(__dirname, '../data/dummyData.json');
@@ -191,7 +193,180 @@ router.post('/login', async (req, res) => {
 });
 
 
-// 3. GET ALL USERS API
+// 3. FORGOT PASSWORD API
+// POST /api/auth/forgot-password
+
+router.post('/forgot-password', (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        message: 'Please enter your registered email'
+      });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const data = getData();
+
+    const user = data.users.find(
+      u => u.email.toLowerCase() === cleanEmail
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'Email is not registered'
+      });
+    }
+
+    // Generate 6-digit OTP for local testing
+    const otp = crypto.randomInt(100000, 1000000);
+
+    // Store OTP for 5 minutes
+    otpStore.set(cleanEmail, {
+      otp: String(otp),
+      expiresAt: Date.now() + 5 * 60 * 1000,
+      attempts: 0,
+      verified: false
+    });
+
+    return res.status(200).json({
+      message: 'OTP generated successfully for local testing',
+      otp: String(otp),
+      expiresIn: '5 minutes'
+    });
+
+  } catch (error) {
+    console.error('Forgot password error:', error);
+
+    return res.status(500).json({
+      message: 'Unable to generate OTP'
+    });
+  }
+});
+
+// 4. VERIFY RESET OTP API
+// POST /api/auth/verify-reset-otp
+
+router.post('/verify-reset-otp', (req, res) => {
+  const { email, otp } = req.body;
+
+  if (!email || !otp) {
+    return res.status(400).json({
+      message: 'Email and OTP are required'
+    });
+  }
+
+  const cleanEmail = email.trim().toLowerCase();
+  const record = otpStore.get(cleanEmail);
+
+  if (!record) {
+    return res.status(400).json({
+      message: 'Please request a new OTP'
+    });
+  }
+
+  if (Date.now() > record.expiresAt) {
+    otpStore.delete(cleanEmail);
+    return res.status(400).json({
+      message: 'OTP has expired. Please request a new one'
+    });
+  }
+
+  if (record.attempts >= 5) {
+    otpStore.delete(cleanEmail);
+    return res.status(429).json({
+      message: 'Too many attempts. Please request a new OTP'
+    });
+  }
+
+  if (String(otp) !== record.otp) {
+    record.attempts++;
+    return res.status(400).json({
+      message: 'Invalid OTP'
+    });
+  }
+
+  record.verified = true;
+
+  return res.status(200).json({
+    message: 'OTP verified successfully. You can now reset your password'
+  });
+});
+
+// 5. RESET PASSWORD API
+// POST /api/auth/reset-password
+
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { email, newPassword, confirmPassword } = req.body;
+
+    if (!email || !newPassword || !confirmPassword) {
+      return res.status(400).json({
+        message: 'All fields are required'
+      });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        message: 'Passwords do not match'
+      });
+    }
+
+    if (!isValidPassword(newPassword)) {
+      return res.status(400).json({
+        message: 'Password must contain at least 8 characters, uppercase, lowercase, number and special character'
+      });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const record = otpStore.get(cleanEmail);
+
+    if (!record || !record.verified) {
+      return res.status(403).json({
+        message: 'Please verify OTP first'
+      });
+    }
+
+    if (Date.now() > record.expiresAt) {
+      otpStore.delete(cleanEmail);
+      return res.status(400).json({
+        message: 'OTP has expired. Please request a new one'
+      });
+    }
+
+    const data = getData();
+
+    const user = data.users.find(
+      u => u.email.toLowerCase() === cleanEmail
+    );
+
+    if (!user) {
+      otpStore.delete(cleanEmail);
+      return res.status(404).json({
+        message: 'User not found'
+      });
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+
+    saveData(data);
+    otpStore.delete(cleanEmail);
+
+    return res.status(200).json({
+      message: 'Password reset successful. Please login with your new password'
+    });
+
+  } catch (error) {
+    console.error('Reset password error:', error);
+
+    return res.status(500).json({
+      message: 'Password reset failed'
+    });
+  }
+});
+
+// 6. GET ALL USERS API
 // GET /api/auth/users
 
 router.get('/users', (req, res) => {
