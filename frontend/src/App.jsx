@@ -8,6 +8,7 @@ import Transaction from "./pages/Transaction.jsx";
 
 import "./App.css";
 import { useState, useEffect } from "react";
+import Budgets from "./pages/Budgets.jsx";
 
 function App() {
   const [loggedInUser, setLoggedInUser] = useState(null);
@@ -153,8 +154,11 @@ function App() {
         {currentPage === "transactions" && (
           <Transaction userId={loggedInUser.id} />
         )}
-
+       {currentPage === "budgets" && (
+  <Budgets />
+)}
       </main>
+      
     </div>
   );
 }

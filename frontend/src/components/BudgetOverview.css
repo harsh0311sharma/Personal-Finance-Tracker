@@ -1,0 +1,28 @@
+
+.budget-overview-card {
+  background: var(--card);
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--glacier-blue);
+  box-shadow: 0 5px 20px rgba(12, 27, 75, 0.06);
+  transition: box-shadow 0.2s ease;
+}
+
+.budget-overview-card h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+
+.budget-overview-card h4 {
+  font-size: 27px;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 0;
+}
+
+.budget-overview-card:hover {
+  box-shadow: 0 8px 25px rgba(12, 27, 75, 0.10);
+}

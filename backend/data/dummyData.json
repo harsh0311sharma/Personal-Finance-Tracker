@@ -93,6 +93,31 @@
       "email": "harsh1@gmail.com",
       "password": "$2a$10$fK3uQ2r/Gq1pBK444DtDpuV6g5oY3vH1xqgf6VBar6nSimJjg50bS",
       "isVerified": true,
+      "transactions": [
+        {
+          "id": 2,
+          "title": "salary",
+          "amount": 5000,
+          "type": "income",
+          "category": "Salary",
+          "date": "2026-12-29"
+        },
+        {
+          "id": 3,
+          "title": "food",
+          "amount": 300,
+          "type": "expense",
+          "category": "Food",
+          "date": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "vegeta",
+      "email": "vegeta@gmail.com",
+      "password": "$2a$10$ECBSgCj8PwfVdXaxmzqSaeK7cmng7z.0AekecngDTU4o.jVbVDgiS",
+      "isVerified": true,
       "transactions": []
     }
   ]
