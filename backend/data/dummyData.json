@@ -7,12 +7,40 @@
       "password": "password123",
       "transactions": [
         {
-          "id": 1,
-          "title": "Shopping",
+          "id": 4,
+          "title": "Testing Expense",
+          "amount": 500,
+          "type": "expense",
+          "category": "Personal",
+          "date": "2026-12-29"
+        },
+        {
+          "id": 5,
+          "title": "Updated Testing Expense",
           "amount": 700,
           "type": "expense",
           "category": "Personal",
+          "date": "2026-12-29"
+        },
+        {
+          "id": 2,
+          "title": "Salary",
+          "amount": 10000,
+          "type": "income",
+          "category": "Personal",
           "date": "2026-12-26"
+        }
+      ],
+      "budgets": [
+        {
+          "id": 1,
+          "category": "Groceries",
+          "limit": 7000
+        },
+        {
+          "id": 2,
+          "category": "Personal",
+          "limit": 5000
         }
       ]
     },
@@ -21,63 +49,108 @@
       "name": "Harsh",
       "email": "harsh@gmail.com",
       "password": "password123",
-      "transactions": []
+      "transactions": [
+        {
+          "id": 6,
+          "title": "bus ticket",
+          "amount": 500,
+          "type": "expense",
+          "category": "Transport",
+          "date": "2027-01-02"
+        },
+        {
+          "id": 7,
+          "title": "salary",
+          "amount": 60000,
+          "type": "income",
+          "category": "Salary",
+          "date": "2027-01-02"
+        },
+        {
+          "id": 8,
+          "title": "clothes",
+          "amount": 2000,
+          "type": "expense",
+          "category": "Shopping",
+          "date": "2027-01-02"
+        }
+      ],
+      "budgets": [
+        {
+          "id": 1,
+          "category": "Transport",
+          "limit": 600
+        },
+        {
+          "id": 2,
+          "category": "Shopping",
+          "limit": 4000
+        }
+      ]
     },
     {
       "id": 3,
       "name": "Aarav",
       "email": "aarav@gmail.com",
-      "password": "password123",
-      "transactions": []
+      "password": "$2b$10$krypheIeeFhGTjsO61s7K.b7DRi/G9sn2OYp1cSRbfFFZJyEGLYBa",
+      "transactions": [],
+      "budgets": []
     },
     {
       "id": 4,
       "name": "Priya",
       "email": "priya@gmail.com",
       "password": "password123",
-      "transactions": []
+      "transactions": [],
+      "budgets": []
     },
     {
       "id": 5,
       "name": "Rohan",
       "email": "rohan@gmail.com",
       "password": "password123",
-      "transactions": []
+      "transactions": [],
+      "budgets": []
     },
     {
       "id": 6,
       "name": "Sneha",
       "email": "sneha@gmail.com",
       "password": "password123",
-      "transactions": []
+      "transactions": [],
+      "budgets": []
     },
     {
       "id": 7,
       "name": "Vikram",
       "email": "vikram@gmail.com",
       "password": "password123",
-      "transactions": []
+      "transactions": [],
+      "budgets": []
     },
     {
       "id": 8,
       "name": "Ananya",
       "email": "ananya@gmail.com",
       "password": "password123",
-      "transactions": []
+      "transactions": [],
+      "budgets": []
     },
     {
       "id": 9,
       "name": "Karan",
       "email": "karan@gmail.com",
       "password": "password123",
-      "transactions": []
+      "transactions": [],
+      "budgets": []
     },
     {
       "id": 10,
       "name": "Neha",
       "email": "neha@gmail.com",
       "password": "password123",
-      "transactions": []
+      "transactions": [],
+      "budgets": []
     },
     {
       "id": 11,
@@ -85,39 +158,15 @@
       "email": "testuser@example.com",
       "password": "$2b$10$JdtUBKj3beXqgSl4o3Ksm.8F3FHmr7Ac21g62Y3Zg8JgtICmQW7.m",
       "isVerified": false,
-      "transactions": []
+      "transactions": [],
+      "budgets": []
     },
     {
       "id": 12,
-      "name": "Harsh Sharma",
+      "name": "Harsh",
       "email": "harsh1@gmail.com",
-      "password": "$2a$10$fK3uQ2r/Gq1pBK444DtDpuV6g5oY3vH1xqgf6VBar6nSimJjg50bS",
-      "isVerified": true,
-      "transactions": [
-        {
-          "id": 2,
-          "title": "salary",
-          "amount": 5000,
-          "type": "income",
-          "category": "Salary",
-          "date": "2026-12-29"
-        },
-        {
-          "id": 3,
-          "title": "food",
-          "amount": 300,
-          "type": "expense",
-          "category": "Food",
-          "date": "2026-12-29"
-        }
-      ]
-    },
-    {
-      "id": 13,
-      "name": "vegeta",
-      "email": "vegeta@gmail.com",
-      "password": "$2a$10$ECBSgCj8PwfVdXaxmzqSaeK7cmng7z.0AekecngDTU4o.jVbVDgiS",
-      "isVerified": true,
+      "password": "$2b$10$V4qPJxwMP3SBsyd.qIzsdOqjYijEnFrOVz0YwdRZE6LnXbVkZQNSG",
+      "isVerified": false,
       "transactions": []
     }
   ]

@@ -22,7 +22,7 @@ const SummaryCard = ({ title, amount, type }) => {
         <h2>{title}</h2>
 
         <div className="summary-icon">
-          <img src={icons[type]} alt="" />
+          <img src={icons[type]} alt={`${title} icon`} />
         </div>
       </div>
 

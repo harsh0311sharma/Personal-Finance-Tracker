@@ -1,19 +1,19 @@
 
-const express = require("express");
+const express = require('express');
 const router = express.Router();
 
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
+const path = require('path');
 
-// JSON database location
-const dataPath = path.join(__dirname, "../data/dummyData.json");
+// JSON file location
+const dataPath = path.join(__dirname, '../data/dummyData.json');
 
-// Read database
+// Read JSON data
 const getData = () => {
-  return JSON.parse(fs.readFileSync(dataPath, "utf8"));
+  return JSON.parse(fs.readFileSync(dataPath, 'utf8'));
 };
 
-// Save database
+// Save JSON data
 const saveData = (data) => {
   fs.writeFileSync(dataPath, JSON.stringify(data, null, 2));
 };
@@ -21,58 +21,76 @@ const saveData = (data) => {
 // Find user
 const findUser = (data, userId) => {
   return data.users.find(
-    (user) => Number(user.id) === Number(userId)
+    user => Number(user.id) === Number(userId)
   );
+};
+
+// Validate IDs
+const isValidId = (id) => {
+  return /^\d+$/.test(String(id)) && Number(id) > 0;
 };
 
 // Validate transaction
 const isValidTransaction = (title, amount, type, category, date) => {
+  const validTypes = ['income', 'expense', 'saving'];
+
+  const validDate =
+    typeof date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    !Number.isNaN(Date.parse(date)) &&
+    new Date(date).toISOString().slice(0, 10) === date;
+
   return (
-    typeof title === "string" &&
+    typeof title === 'string' &&
     title.trim().length > 0 &&
-    amount !== undefined &&
+    typeof amount !== 'boolean' &&
     amount !== null &&
+    amount !== undefined &&
+    String(amount).trim() !== '' &&
     Number.isFinite(Number(amount)) &&
     Number(amount) > 0 &&
-    ["income", "expense", "saving"].includes(type) &&
-    typeof category === "string" &&
+    validTypes.includes(type) &&
+    typeof category === 'string' &&
     category.trim().length > 0 &&
-    typeof date === "string" &&
-    date.trim().length > 0
+    validDate
   );
 };
-
 
 // ======================================
 // 1. GET FINANCE SUMMARY
 // GET /api/finance/:userId
 // ======================================
 
-router.get("/:userId", (req, res) => {
+router.get('/:userId', (req, res) => {
   try {
+    if (!isValidId(req.params.userId)) {
+      return res.status(400).json({
+        message: 'Invalid user ID'
+      });
+    }
+
     const userId = Number(req.params.userId);
     const data = getData();
-
     const user = findUser(data, userId);
 
     if (!user) {
       return res.status(404).json({
-        message: "User not found"
+        message: 'User not found'
       });
     }
 
     const transactions = user.transactions || [];
 
     const totalIncome = transactions
-      .filter((t) => t.type === "income")
+      .filter(t => t.type === 'income')
       .reduce((sum, t) => sum + Number(t.amount), 0);
 
     const totalExpense = transactions
-      .filter((t) => t.type === "expense")
+      .filter(t => t.type === 'expense')
       .reduce((sum, t) => sum + Number(t.amount), 0);
 
     const totalSaving = transactions
-      .filter((t) => t.type === "saving")
+      .filter(t => t.type === 'saving')
       .reduce((sum, t) => sum + Number(t.amount), 0);
 
     return res.status(200).json({
@@ -86,50 +104,53 @@ router.get("/:userId", (req, res) => {
     });
 
   } catch (error) {
-    console.error("Finance summary error:", error);
+    console.error('Finance summary error:', error);
 
     return res.status(500).json({
-      message: "Unable to fetch finance summary"
+      message: 'Unable to fetch finance summary'
     });
   }
 });
 
-
 // ======================================
-// 2. ADD TRANSACTION
+// 2. POST ADD TRANSACTION
 // POST /api/finance/:userId/transactions
 // ======================================
 
-router.post("/:userId/transactions", (req, res) => {
+router.post('/:userId/transactions', (req, res) => {
   try {
-    const userId = Number(req.params.userId);
+    if (!isValidId(req.params.userId)) {
+      return res.status(400).json({
+        message: 'Invalid user ID'
+      });
+    }
 
-    const { title, amount, type, category, date } = req.body;
+    const userId = Number(req.params.userId);
+    const { title, amount, type, category, date } = req.body || {};
 
     const data = getData();
     const user = findUser(data, userId);
 
     if (!user) {
       return res.status(404).json({
-        message: "User not found"
+        message: 'User not found'
       });
     }
 
     if (!isValidTransaction(title, amount, type, category, date)) {
       return res.status(400).json({
-        message: "Please provide valid transaction details"
+        message: 'Please provide valid transaction details'
       });
     }
 
     const allTransactions = data.users.flatMap(
-      (u) => u.transactions || []
+      u => u.transactions || []
     );
 
-    const newId =
-      allTransactions.reduce(
-        (max, t) => Math.max(max, Number(t.id) || 0),
-        0
-      ) + 1;
+    const newId = allTransactions.reduce(
+      (max, t) => Math.max(max, Number(t.id) || 0),
+      0
+    ) + 1;
 
     const newTransaction = {
       id: newId,
@@ -145,173 +166,186 @@ router.post("/:userId/transactions", (req, res) => {
     }
 
     user.transactions.push(newTransaction);
-
     saveData(data);
 
     return res.status(201).json({
-      message: "Transaction added successfully!",
+      message: 'Transaction added successfully!',
       data: newTransaction
     });
 
   } catch (error) {
-    console.error("Add transaction error:", error);
+    console.error('Add transaction error:', error);
 
     return res.status(500).json({
-      message: "Unable to add transaction"
+      message: 'Unable to add transaction'
     });
   }
 });
-
 
 // ======================================
 // 3. GET ALL TRANSACTIONS
 // GET /api/finance/:userId/transactions
 // ======================================
 
-router.get("/:userId/transactions", (req, res) => {
+router.get('/:userId/transactions', (req, res) => {
   try {
-    const userId = Number(req.params.userId);
+    if (!isValidId(req.params.userId)) {
+      return res.status(400).json({
+        message: 'Invalid user ID'
+      });
+    }
 
+    const userId = Number(req.params.userId);
     const data = getData();
     const user = findUser(data, userId);
 
     if (!user) {
       return res.status(404).json({
-        message: "User not found"
+        message: 'User not found'
       });
     }
 
     return res.status(200).json({
-      message: "Transactions fetched successfully!",
+      message: 'Transactions fetched successfully!',
       transactions: user.transactions || []
     });
 
   } catch (error) {
-    console.error("Get transactions error:", error);
+    console.error('Get transactions error:', error);
 
     return res.status(500).json({
-      message: "Unable to fetch transactions"
+      message: 'Unable to fetch transactions'
     });
   }
 });
-
 
 // ======================================
 // 4. DELETE TRANSACTION
 // DELETE /api/finance/:userId/transactions/:transactionId
 // ======================================
 
-router.delete(
-  "/:userId/transactions/:transactionId",
-  (req, res) => {
-    try {
-      const userId = Number(req.params.userId);
-      const transactionId = Number(req.params.transactionId);
-
-      const data = getData();
-      const user = findUser(data, userId);
-
-      if (!user) {
-        return res.status(404).json({
-          message: "User not found"
-        });
-      }
-
-      const transactions = user.transactions || [];
-
-      const transactionExists = transactions.some(
-        (t) => Number(t.id) === transactionId
-      );
-
-      if (!transactionExists) {
-        return res.status(404).json({
-          message: "Transaction not found"
-        });
-      }
-
-      user.transactions = transactions.filter(
-        (t) => Number(t.id) !== transactionId
-      );
-
-      saveData(data);
-
-      return res.status(200).json({
-        message: "Transaction deleted successfully!"
-      });
-
-    } catch (error) {
-      console.error("Delete transaction error:", error);
-
-      return res.status(500).json({
-        message: "Unable to delete transaction"
+router.delete('/:userId/transactions/:transactionId', (req, res) => {
+  try {
+    if (
+      !isValidId(req.params.userId) ||
+      !isValidId(req.params.transactionId)
+    ) {
+      return res.status(400).json({
+        message: 'Invalid user ID or transaction ID'
       });
     }
-  }
-);
 
+    const userId = Number(req.params.userId);
+    const transactionId = Number(req.params.transactionId);
+
+    const data = getData();
+    const user = findUser(data, userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      });
+    }
+
+    const transactions = user.transactions || [];
+
+    const transactionExists = transactions.some(
+      t => Number(t.id) === transactionId
+    );
+
+    if (!transactionExists) {
+      return res.status(404).json({
+        message: 'Transaction not found'
+      });
+    }
+
+    user.transactions = transactions.filter(
+      t => Number(t.id) !== transactionId
+    );
+
+    saveData(data);
+
+    return res.status(200).json({
+      message: 'Transaction deleted successfully!'
+    });
+
+  } catch (error) {
+    console.error('Delete transaction error:', error);
+
+    return res.status(500).json({
+      message: 'Unable to delete transaction'
+    });
+  }
+});
 
 // ======================================
 // 5. UPDATE TRANSACTION
 // PUT /api/finance/:userId/transactions/:transactionId
 // ======================================
 
-router.put(
-  "/:userId/transactions/:transactionId",
-  (req, res) => {
-    try {
-      const userId = Number(req.params.userId);
-      const transactionId = Number(req.params.transactionId);
-
-      const { title, amount, type, category, date } = req.body;
-
-      const data = getData();
-      const user = findUser(data, userId);
-
-      if (!user) {
-        return res.status(404).json({
-          message: "User not found"
-        });
-      }
-
-      const transactions = user.transactions || [];
-
-      const transaction = transactions.find(
-        (t) => Number(t.id) === transactionId
-      );
-
-      if (!transaction) {
-        return res.status(404).json({
-          message: "Transaction not found"
-        });
-      }
-
-      if (!isValidTransaction(title, amount, type, category, date)) {
-        return res.status(400).json({
-          message: "Please provide valid transaction details"
-        });
-      }
-
-      transaction.title = title.trim();
-      transaction.amount = Number(amount);
-      transaction.type = type;
-      transaction.category = category.trim();
-      transaction.date = date;
-
-      saveData(data);
-
-      return res.status(200).json({
-        message: "Transaction updated successfully!",
-        data: transaction
-      });
-
-    } catch (error) {
-      console.error("Update transaction error:", error);
-
-      return res.status(500).json({
-        message: "Unable to update transaction"
+router.put('/:userId/transactions/:transactionId', (req, res) => {
+  try {
+    if (
+      !isValidId(req.params.userId) ||
+      !isValidId(req.params.transactionId)
+    ) {
+      return res.status(400).json({
+        message: 'Invalid user ID or transaction ID'
       });
     }
+
+    const userId = Number(req.params.userId);
+    const transactionId = Number(req.params.transactionId);
+
+    const { title, amount, type, category, date } = req.body || {};
+
+    const data = getData();
+    const user = findUser(data, userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      });
+    }
+
+    const transactions = user.transactions || [];
+
+    const transaction = transactions.find(
+      t => Number(t.id) === transactionId
+    );
+
+    if (!transaction) {
+      return res.status(404).json({
+        message: 'Transaction not found'
+      });
+    }
+
+    if (!isValidTransaction(title, amount, type, category, date)) {
+      return res.status(400).json({
+        message: 'Please provide valid transaction details'
+      });
+    }
+
+    transaction.title = title.trim();
+    transaction.amount = Number(amount);
+    transaction.type = type;
+    transaction.category = category.trim();
+    transaction.date = date;
+
+    saveData(data);
+
+    return res.status(200).json({
+      message: 'Transaction updated successfully!',
+      data: transaction
+    });
+
+  } catch (error) {
+    console.error('Update transaction error:', error);
+
+    return res.status(500).json({
+      message: 'Unable to update transaction'
+    });
   }
-);
+});
 
 module.exports = router;

@@ -99,3 +99,6 @@
 .summary-card:hover {
   box-shadow: 0 8px 25px rgba(12, 27, 75, 0.10);
 }
+.summary-card.savings {
+  border-left: 4px solid #22C55E;
+}
