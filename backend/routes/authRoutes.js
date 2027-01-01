@@ -1,8 +1,11 @@
+
 const express = require('express');
 const router = express.Router();
+
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 
 // Temporary OTP storage for local development
@@ -54,7 +57,6 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(cleanEmail)) {
@@ -63,7 +65,6 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    // Check password restrictions
     if (!isValidPassword(password)) {
       return res.status(400).json({
         message: 'Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number and one special character'
@@ -78,7 +79,6 @@ router.post('/register', async (req, res) => {
 
     const data = getData();
 
-    // Check duplicate email
     const existingUser = data.users.find(
       u => u.email.toLowerCase() === cleanEmail
     );
@@ -89,13 +89,11 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    // Generate new user ID
     const newId = data.users.reduce(
       (max, user) => Math.max(max, Number(user.id) || 0),
       0
     ) + 1;
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser = {
@@ -108,7 +106,6 @@ router.post('/register', async (req, res) => {
     };
 
     data.users.push(newUser);
-
     saveData(data);
 
     return res.status(201).json({
@@ -129,7 +126,6 @@ router.post('/register', async (req, res) => {
     });
   }
 });
-
 
 // 2. LOGIN API
 // POST /api/auth/login
@@ -156,14 +152,12 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // New accounts must verify their email first
     if (foundUser.isVerified === false) {
       return res.status(403).json({
         message: 'Please verify your email before logging in'
       });
     }
 
-    // Support existing demo accounts temporarily
     const passwordMatches = foundUser.password.startsWith('$2')
       ? await bcrypt.compare(password, foundUser.password)
       : password === foundUser.password;
@@ -192,7 +186,6 @@ router.post('/login', async (req, res) => {
   }
 });
 
-
 // 3. FORGOT PASSWORD API
 // POST /api/auth/forgot-password
 
@@ -219,10 +212,8 @@ router.post('/forgot-password', (req, res) => {
       });
     }
 
-    // Generate 6-digit OTP for local testing
     const otp = crypto.randomInt(100000, 1000000);
 
-    // Store OTP for 5 minutes
     otpStore.set(cleanEmail, {
       otp: String(otp),
       expiresAt: Date.now() + 5 * 60 * 1000,
@@ -383,5 +374,4 @@ router.get('/users', (req, res) => {
 
   res.status(200).json(safeUsers);
 });
-
 module.exports = router;

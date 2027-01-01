@@ -1,3 +1,4 @@
+
 {
   "users": [
     {
@@ -7,12 +8,20 @@
       "password": "password123",
       "transactions": [
         {
-          "id": 1,
-          "title": "Shopping",
+          "id": 4,
+          "title": "Testing Expense",
+          "amount": 500,
+          "type": "expense",
+          "category": "Personal",
+          "date": "2026-12-29"
+        },
+        {
+          "id": 5,
+          "title": "Updated Testing Expense",
           "amount": 700,
           "type": "expense",
           "category": "Personal",
-          "date": "2026-12-26"
+          "date": "2026-12-29"
         },
         {
           "id": 2,
@@ -20,12 +29,17 @@
           "amount": 10000,
           "type": "income",
           "category": "Personal",
-          "date": "2026-12-29"
+          "date": "2026-12-26"
         }
       ],
       "budgets": [
         {
           "id": 1,
+          "category": "Groceries",
+          "limit": 7000
+        },
+        {
+          "id": 2,
           "category": "Personal",
           "limit": 5000
         }
