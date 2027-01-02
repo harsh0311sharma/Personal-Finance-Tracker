@@ -272,6 +272,169 @@ router.get('/:userId/category-analytics', (req, res) => {
 });
 
 // ======================================
+// RECENT TRANSACTIONS API
+// GET /api/finance/:userId/recent-transactions
+// ======================================
+
+router.get('/:userId/recent-transactions', (req, res) => {
+  try {
+    if (!isValidId(req.params.userId)) {
+      return res.status(400).json({
+        message: 'Invalid user ID'
+      });
+    }
+
+    const userId = Number(req.params.userId);
+    const data = getData();
+    const user = findUser(data, userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      });
+    }
+
+    const transactions = user.transactions || [];
+
+    // Sort transactions by date, newest first
+    const recentTransactions = [...transactions]
+      .sort((a, b) => {
+        return new Date(b.date) - new Date(a.date);
+      })
+      .slice(0, 5);
+
+    return res.status(200).json({
+      message: 'Recent transactions fetched successfully',
+      count: recentTransactions.length,
+      recentTransactions
+    });
+
+  } catch (error) {
+    console.error('Recent transactions error:', error);
+
+    return res.status(500).json({
+      message: 'Unable to fetch recent transactions'
+    });
+  }
+});
+// ======================================
+// DASHBOARD OVERVIEW API
+// GET /api/finance/:userId/overview
+// ======================================
+
+router.get('/:userId/overview', (req, res) => {
+  try {
+    if (!isValidId(req.params.userId)) {
+      return res.status(400).json({
+        message: 'Invalid user ID'
+      });
+    }
+
+    const userId = Number(req.params.userId);
+    const data = getData();
+    const user = findUser(data, userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      });
+    }
+
+    const transactions = user.transactions || [];
+
+    // 1. Overall financial summary
+    const totalIncome = transactions
+      .filter(t => t.type === 'income')
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    const totalExpense = transactions
+      .filter(t => t.type === 'expense')
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    const totalSaving = transactions
+      .filter(t => t.type === 'saving')
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    const remainingBalance =
+      totalIncome - totalExpense - totalSaving;
+
+    // 2. Monthly analytics
+    const monthlyData = {};
+
+    transactions.forEach(t => {
+      const month = t.date.slice(0, 7);
+
+      if (!monthlyData[month]) {
+        monthlyData[month] = {
+          month,
+          totalIncome: 0,
+          totalExpense: 0,
+          totalSaving: 0
+        };
+      }
+
+      if (t.type === 'income') {
+        monthlyData[month].totalIncome += Number(t.amount);
+      } else if (t.type === 'expense') {
+        monthlyData[month].totalExpense += Number(t.amount);
+      } else if (t.type === 'saving') {
+        monthlyData[month].totalSaving += Number(t.amount);
+      }
+    });
+
+    const monthlyAnalytics = Object.values(monthlyData)
+      .sort((a, b) => a.month.localeCompare(b.month));
+
+    // 3. Category-wise expense analytics
+    const categoryTotals = {};
+
+    transactions
+      .filter(t => t.type === 'expense')
+      .forEach(t => {
+        const category = t.category;
+
+        categoryTotals[category] =
+          (categoryTotals[category] || 0) + Number(t.amount);
+      });
+
+    const categoryAnalytics = Object.entries(categoryTotals)
+      .map(([category, totalExpense]) => ({
+        category,
+        totalExpense
+      }))
+      .sort((a, b) => b.totalExpense - a.totalExpense);
+
+    // 4. Recent 5 transactions
+    const recentTransactions = [...transactions]
+      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .slice(0, 5);
+
+    return res.status(200).json({
+      message: 'Dashboard overview fetched successfully',
+
+      overview: {
+        totalIncome,
+        totalExpense,
+        totalSaving,
+        remainingBalance,
+        transactionCount: transactions.length
+      },
+
+      monthlyAnalytics,
+      categoryAnalytics,
+      recentTransactions
+    });
+
+  } catch (error) {
+    console.error('Dashboard overview error:', error);
+
+    return res.status(500).json({
+      message: 'Unable to fetch dashboard overview'
+    });
+  }
+});
+
+// ======================================
 // 1. GET FINANCE SUMMARY
 // GET /api/finance/:userId
 // ======================================

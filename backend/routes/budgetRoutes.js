@@ -51,6 +51,7 @@ const calculateBudget = (budget, transactions) => {
         percentage
     };
 };
+
 // Protect all budget routes
 router.use(authMiddleware);
 
@@ -63,6 +64,94 @@ router.use('/:userId', (req, res, next) => {
     }
 
     next();
+});
+
+// ======================================
+// BUDGET ANALYTICS API
+// GET /api/budgets/:userId/analytics
+// ======================================
+
+router.get('/:userId/analytics', (req, res) => {
+    try {
+        const data = getData();
+
+        const user = data.users.find(
+            u => String(u.id) === req.params.userId
+        );
+
+        if (!user) {
+            return res.status(404).json({
+                message: 'User not found'
+            });
+        }
+
+        const budgets = user.budgets || [];
+        const transactions = user.transactions || [];
+
+        // Calculate spending for every budget category
+        const categoryBreakdown = budgets.map(budget => {
+            const calculated = calculateBudget(
+                budget,
+                transactions
+            );
+
+            let status = 'On Track';
+
+            if (calculated.percentage > 100) {
+                status = 'Over Budget';
+            } else if (calculated.percentage >= 80) {
+                status = 'Near Limit';
+            }
+
+            return {
+                ...calculated,
+                status
+            };
+        });
+
+        // Calculate overall budget analytics
+        const totalBudget = categoryBreakdown.reduce(
+            (sum, item) => sum + item.limit, 0
+        );
+
+        const totalSpent = categoryBreakdown.reduce(
+            (sum, item) => sum + item.spent, 0
+        );
+
+        const remainingBudget = totalBudget - totalSpent;
+
+        const usagePercentage = totalBudget > 0
+            ? Number(((totalSpent / totalBudget) * 100).toFixed(2))
+            : 0;
+
+        const overBudgetCount = categoryBreakdown.filter(
+            item => item.status === 'Over Budget'
+        ).length;
+
+        return res.status(200).json({
+            message: 'Budget analytics fetched successfully',
+
+            month: getCurrentMonth(),
+
+            analytics: {
+                totalBudget,
+                totalSpent,
+                remainingBudget,
+                usagePercentage,
+                totalCategories: budgets.length,
+                overBudgetCount
+            },
+
+            categoryBreakdown
+        });
+
+    } catch (error) {
+        console.error('Budget analytics error:', error);
+
+        return res.status(500).json({
+            message: 'Failed to fetch budget analytics'
+        });
+    }
 });
 
 // GET ALL BUDGETS WITH AUTOMATIC SPENDING OVERVIEW
