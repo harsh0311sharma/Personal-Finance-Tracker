@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const fs = require('fs');
 const path = require('path');
-
+const authMiddleware = require('../middleware/authMiddleware');
 const dataPath = path.join(__dirname, '../data/dummyData.json');
 
 const getData = () => {
@@ -51,6 +51,19 @@ const calculateBudget = (budget, transactions) => {
         percentage
     };
 };
+// Protect all budget routes
+router.use(authMiddleware);
+
+// Ensure users can access only their own budgets
+router.use('/:userId', (req, res, next) => {
+    if (Number(req.user.id) !== Number(req.params.userId)) {
+        return res.status(403).json({
+            message: 'You are not authorized to access this user data'
+        });
+    }
+
+    next();
+});
 
 // GET ALL BUDGETS WITH AUTOMATIC SPENDING OVERVIEW
 // GET /api/budgets/:userId

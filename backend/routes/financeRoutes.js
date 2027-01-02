@@ -1,7 +1,7 @@
 
 const express = require('express');
 const router = express.Router();
-
+const authMiddleware = require('../middleware/authMiddleware');
 const fs = require('fs');
 const path = require('path');
 
@@ -55,6 +55,221 @@ const isValidTransaction = (title, amount, type, category, date) => {
     validDate
   );
 };
+
+// Protect all finance routes
+router.use(authMiddleware);
+
+// Check that users can access only their own data
+router.use('/:userId', (req, res, next) => {
+  if (Number(req.user.id) !== Number(req.params.userId)) {
+    return res.status(403).json({
+      message: 'You are not authorized to access this user data'
+    });
+  }
+
+  next();
+});
+
+// ======================================
+// DASHBOARD ANALYTICS API
+// GET /api/finance/:userId/dashboard
+// ======================================
+
+router.get('/:userId/dashboard', (req, res) => {
+  try {
+    if (!isValidId(req.params.userId)) {
+      return res.status(400).json({
+        message: 'Invalid user ID'
+      });
+    }
+
+    const userId = Number(req.params.userId);
+
+    const data = getData();
+    const user = findUser(data, userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      });
+    }
+
+    const transactions = user.transactions || [];
+
+    const totalIncome = transactions
+      .filter(t => t.type === 'income')
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    const totalExpense = transactions
+      .filter(t => t.type === 'expense')
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    const totalSaving = transactions
+      .filter(t => t.type === 'saving')
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    const remainingBalance =
+      totalIncome - totalExpense - totalSaving;
+
+    return res.status(200).json({
+      message: 'Dashboard analytics fetched successfully',
+
+      dashboard: {
+        totalIncome,
+        totalExpense,
+        totalSaving,
+        remainingBalance,
+        transactionCount: transactions.length
+      }
+    });
+
+  } catch (error) {
+    console.error('Dashboard analytics error:', error);
+
+    return res.status(500).json({
+      message: 'Unable to fetch dashboard analytics'
+    });
+  }
+});
+
+// ======================================
+// MONTHLY ANALYTICS API
+// GET /api/finance/:userId/monthly-analytics
+// ======================================
+
+router.get('/:userId/monthly-analytics', (req, res) => {
+  try {
+    if (!isValidId(req.params.userId)) {
+      return res.status(400).json({
+        message: 'Invalid user ID'
+      });
+    }
+
+    const userId = Number(req.params.userId);
+
+    const data = getData();
+    const user = findUser(data, userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      });
+    }
+
+    const transactions = user.transactions || [];
+
+    const monthlyData = {};
+
+    transactions.forEach(transaction => {
+      const month = transaction.date.slice(0, 7);
+
+      if (!monthlyData[month]) {
+        monthlyData[month] = {
+          month,
+          totalIncome: 0,
+          totalExpense: 0,
+          totalSaving: 0,
+          transactionCount: 0
+        };
+      }
+
+      const amount = Number(transaction.amount);
+
+      if (transaction.type === 'income') {
+        monthlyData[month].totalIncome += amount;
+      } else if (transaction.type === 'expense') {
+        monthlyData[month].totalExpense += amount;
+      } else if (transaction.type === 'saving') {
+        monthlyData[month].totalSaving += amount;
+      }
+
+      monthlyData[month].transactionCount++;
+    });
+
+    const monthlyAnalytics = Object.values(monthlyData)
+      .sort((a, b) => a.month.localeCompare(b.month))
+      .map(item => ({
+        ...item,
+        remainingBalance:
+          item.totalIncome -
+          item.totalExpense -
+          item.totalSaving
+      }));
+
+    return res.status(200).json({
+      message: 'Monthly analytics fetched successfully',
+      monthlyAnalytics
+    });
+
+  } catch (error) {
+    console.error('Monthly analytics error:', error);
+
+    return res.status(500).json({
+      message: 'Unable to fetch monthly analytics'
+    });
+  }
+});
+
+// ======================================
+// CATEGORY-WISE EXPENSE ANALYTICS API
+// GET /api/finance/:userId/category-analytics
+// ======================================
+
+router.get('/:userId/category-analytics', (req, res) => {
+  try {
+    if (!isValidId(req.params.userId)) {
+      return res.status(400).json({
+        message: 'Invalid user ID'
+      });
+    }
+
+    const userId = Number(req.params.userId);
+    const data = getData();
+    const user = findUser(data, userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      });
+    }
+
+    const transactions = user.transactions || [];
+
+    const categoryTotals = {};
+
+    transactions
+      .filter(t => t.type === 'expense')
+      .forEach(transaction => {
+        const category = transaction.category;
+        const amount = Number(transaction.amount);
+
+        if (!categoryTotals[category]) {
+          categoryTotals[category] = 0;
+        }
+
+        categoryTotals[category] += amount;
+      });
+
+    const categoryAnalytics = Object.entries(categoryTotals)
+      .map(([category, totalExpense]) => ({
+        category,
+        totalExpense
+      }))
+      .sort((a, b) => b.totalExpense - a.totalExpense);
+
+    return res.status(200).json({
+      message: 'Category analytics fetched successfully',
+      categoryAnalytics
+    });
+
+  } catch (error) {
+    console.error('Category analytics error:', error);
+
+    return res.status(500).json({
+      message: 'Unable to fetch category analytics'
+    });
+  }
+});
 
 // ======================================
 // 1. GET FINANCE SUMMARY

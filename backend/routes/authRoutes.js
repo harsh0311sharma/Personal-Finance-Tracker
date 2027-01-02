@@ -168,14 +168,27 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    return res.status(200).json({
-      message: 'Login successful!',
-      user: {
-        id: foundUser.id,
-        name: foundUser.name,
-        email: foundUser.email
-      }
-    });
+    // Generate JWT token
+     const token = jwt.sign(
+       {
+         id: foundUser.id,
+         email: foundUser.email
+       },
+       process.env.JWT_SECRET,
+       {
+         expiresIn: process.env.JWT_EXPIRES_IN || '1d'
+       }
+     );
+
+     return res.status(200).json({
+       message: 'Login successful!',
+       token: token,
+       user: {
+         id: foundUser.id,
+         name: foundUser.name,
+         email: foundUser.email
+       }
+     });
 
   } catch (error) {
     console.error('Login error:', error);

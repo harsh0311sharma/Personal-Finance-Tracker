@@ -1,4 +1,3 @@
-
 {
   "users": [
     {
@@ -106,8 +105,23 @@
       "name": "Karan",
       "email": "karan@gmail.com",
       "password": "password123",
-      "transactions": [],
-      "budgets": []
+      "transactions": [
+        {
+          "id": 6,
+          "title": "Testing Expense",
+          "amount": 500,
+          "type": "expense",
+          "category": "Personal",
+          "date": "2027-01-01"
+        }
+      ],
+      "budgets": [
+        {
+          "id": 1,
+          "category": "Personal",
+          "limit": 2000
+        }
+      ]
     },
     {
       "id": 10,
